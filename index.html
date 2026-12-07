@@ -49,9 +49,66 @@
             display: block;
             background-color: transparent;
         }
+
+        .install-banner {
+            position: fixed;
+            z-index: 10000;
+            top: max(12px, env(safe-area-inset-top));
+            left: 12px;
+            right: 12px;
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-radius: 12px;
+            background: #ffffff;
+            color: #222222;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+            font: 14px/1.4 Arial, sans-serif;
+        }
+
+        .install-banner[hidden] {
+            display: none;
+        }
+
+        .install-banner__message {
+            flex: 1;
+        }
+
+        .install-banner__button {
+            border: 0;
+            border-radius: 8px;
+            padding: 10px 14px;
+            background: #1769e0;
+            color: #ffffff;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .install-banner__close {
+            padding: 4px;
+            border: 0;
+            background: transparent;
+            color: #444444;
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
+    <aside class="install-banner" id="installBanner" role="region" aria-label="Instalar aplicativo" hidden>
+        <div class="install-banner__message" id="installMessage">
+            Instale o Estoque no seu dispositivo para abrir o app rapidamente.
+        </div>
+        <button class="install-banner__button" id="installButton" type="button">Instalar</button>
+        <button class="install-banner__close" id="dismissInstall" type="button" aria-label="Fechar aviso">&times;</button>
+    </aside>
+
     <iframe 
         src="https://estoquedrl.vercel.app/" 
         allowfullscreen 
@@ -59,6 +116,53 @@
     </iframe>
     
     <script>
+        let deferredInstallPrompt = null;
+
+        const installBanner = document.getElementById('installBanner');
+        const installButton = document.getElementById('installButton');
+        const installMessage = document.getElementById('installMessage');
+        const dismissInstall = document.getElementById('dismissInstall');
+        const isInstalled = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+        const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+        function hideInstallBanner() {
+            installBanner.hidden = true;
+        }
+
+        window.addEventListener('beforeinstallprompt', event => {
+            if (isInstalled) return;
+
+            event.preventDefault();
+            deferredInstallPrompt = event;
+            installMessage.textContent = 'Instale o Estoque no seu dispositivo para abrir o app rapidamente.';
+            installButton.hidden = false;
+            installBanner.hidden = false;
+        });
+
+        installButton.addEventListener('click', async () => {
+            if (!deferredInstallPrompt) return;
+
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            hideInstallBanner();
+        });
+
+        dismissInstall.addEventListener('click', hideInstallBanner);
+
+        if (!isInstalled && isIOS) {
+            installMessage.textContent = 'Para instalar: toque em Compartilhar e depois em “Adicionar à Tela de Início”.';
+            installButton.hidden = true;
+            window.setTimeout(() => {
+                if (!isInstalled) installBanner.hidden = false;
+            }, 1200);
+        }
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            hideInstallBanner();
+        });
+
         // Função para solicitar permissão de câmera
         function requestCameraPermission() {
             if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
