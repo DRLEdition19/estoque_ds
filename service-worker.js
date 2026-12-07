@@ -1,10 +1,10 @@
-const CACHE_NAME = 'estoque-ds-v3';
+const CACHE_NAME = 'estoque-ds-v4';
 const APP_ROOT = self.registration.scope;
 const STATIC_ASSETS = [
   APP_ROOT,
   new URL('index.html', APP_ROOT).href,
   new URL('manifest.json', APP_ROOT).href,
-  new URL('Logo%20DS%20com%20elipse.png', APP_ROOT).href
+  new URL('logo-ds.png', APP_ROOT).href
 ];
 
 self.addEventListener('install', event => {
