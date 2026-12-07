@@ -1,9 +1,10 @@
-const CACHE_NAME = 'estoque-ds-v1';
+const CACHE_NAME = 'estoque-ds-v2';
+const APP_ICON = 'https://raw.githubusercontent.com/DRLEdition19/estoquedrl/refs/heads/main/public/logo-ds.png';
 const STATIC_ASSETS = [
   '/estoque_ds/',
   '/estoque_ds/index.html',
   '/estoque_ds/manifest.json',
-  'https://raw.githubusercontent.com/DRLEdition19/estoque_ds/refs/heads/main/Logo%20DS%20com%20elipse.png'
+  APP_ICON
 ];
 
 self.addEventListener('install', event => {
