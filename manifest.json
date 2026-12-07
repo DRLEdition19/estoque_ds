@@ -12,7 +12,7 @@
   "categories": ["business", "productivity"],
   "icons": [
     {
-      "src": "./logo-ds.png",
+      "src": "https://raw.githubusercontent.com/DRLEdition19/estoque_ds/main/logo-ds.png",
       "type": "image/png",
       "purpose": "any"
     }
